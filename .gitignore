@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# 运行时产物
+examples/exemplars.jsonl    # 成功范例回写(运行时生成)
+*.duckdb
+audit*.jsonl
+*.log

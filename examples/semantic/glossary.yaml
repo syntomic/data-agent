@@ -1,0 +1,71 @@
+# 业务术语表(Business Glossary)— README §3.2
+# 业务术语 → 语义层 entity/metric/dimension 的显式映射,带同义词。
+# 当一个词映射到多个目标时 → 触发澄清(Clarify),而不是默默选第一个。
+
+terms:
+  # ---- 实体(model)----
+  - term: 客户
+    kind: model
+    maps_to: [Customer]
+    synonyms: [用户, 买家, 顾客, customer]
+  - term: 订单
+    kind: model
+    maps_to: [Order]
+    synonyms: [单, order, 交易]
+
+  # ---- 指标(metric)----
+  - term: GMV
+    kind: metric
+    maps_to: [gmv]
+    synonyms: [成交额, 销售额, gmv]
+  - term: 订单数
+    kind: metric
+    maps_to: [order_count]
+    synonyms: [单量, 订单量, 成交单数]
+  - term: 退款金额
+    kind: metric
+    maps_to: [refund_amount]
+    synonyms: [退款额, 退款]
+  - term: 客单价
+    kind: metric
+    maps_to: [aov]
+    synonyms: [aov, 平均订单金额, 平均客单]
+  # 故意制造歧义:"金额" 同时命中多个口径不同的 metric → Clarify
+  - term: 金额
+    kind: metric
+    maps_to: [gmv, gross_amount, refund_amount]
+    synonyms: [总额, amount]
+
+  # ---- 维度(dimension)----
+  - term: 大区
+    kind: dimension
+    maps_to: [Customer.region]
+    synonyms: [区域, 地区, region]
+  - term: 等级
+    kind: dimension
+    maps_to: [Customer.tier]
+    synonyms: [客户等级, 会员等级, tier]
+  - term: 品类
+    kind: dimension
+    maps_to: [product_category]
+    synonyms: [类目, 商品品类, category]
+
+# 实体消歧规则:同名不同义,用 domain 隔离(README §3.2)
+# 示例:account 在不同业务域指向不同实体
+entity_resolution:
+  - term: account
+    rules:
+      - domain: finance
+        maps_to: Customer
+      - domain: risk
+        maps_to: Customer
+
+# 字面值同义词:NL 词 → 列实际枚举值(辅助 value 检索)
+value_synonyms:
+  Order.status:
+    已退款: refunded
+    退款: refunded
+    已取消: cancelled
+    取消: cancelled
+    已完成: completed
+    已支付: paid

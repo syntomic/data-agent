@@ -1,0 +1,12 @@
+# 核心依赖(Mini/PoC 闭环可离线运行)
+duckdb>=1.0
+sqlglot>=25
+pydantic>=2
+PyYAML>=6
+
+# 可选(按需取消注释 / 见 pyproject 的 extras)
+# langgraph>=0.2            # [agent]  真·LangGraph 状态机引擎
+# anthropic>=0.40           # [llm]    Claude 生成/选择(无 key 时自动回退 heuristics)
+# mcp>=1.0                  # [mcp]    FastMCP 工具服务
+# sentence-transformers>=3  # [embeddings] BGE-zh 向量检索(无则用 lexical 回退)
+# pytest>=8                 # [dev]
