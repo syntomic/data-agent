@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-agent"
+version = "0.1.0"
+description = "数仓分析型 Data Agent — NL → Insight (双轨查询 + 验证闭环 PoC)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "duckdb>=1.0",
+    "sqlglot>=25",
+    "pydantic>=2",
+    "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+# 重依赖一律可选,缺失时核心闭环以确定性 fallback 运行(可离线 / 可测试)
+agent = ["langgraph>=0.2"]
+llm = ["anthropic>=0.40"]
+mcp = ["mcp>=1.0"]
+embeddings = ["sentence-transformers>=3.0"]
+dev = ["pytest>=8"]
+all = [
+    "langgraph>=0.2",
+    "anthropic>=0.40",
+    "mcp>=1.0",
+    "sentence-transformers>=3.0",
+    "pytest>=8",
+]
+
+[project.scripts]
+data-agent = "data_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

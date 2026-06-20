@@ -1,0 +1,101 @@
+{
+  "models": [
+    {
+      "name": "Order",
+      "displayName": "订单",
+      "tableReference": { "schema": "dwd", "table": "dwd_order_detail" },
+      "comment": "订单明细事实表",
+      "primaryKey": "order_id",
+      "columns": [
+        { "name": "order_id", "type": "varchar", "comment": "订单号" },
+        { "name": "customer_id", "type": "varchar", "comment": "客户ID,外键" },
+        { "name": "amount", "type": "decimal", "comment": "订单金额(元)" },
+        { "name": "status", "type": "varchar", "comment": "订单状态", "is_categorical": true },
+        { "name": "product_category", "type": "varchar", "comment": "商品品类", "is_categorical": true },
+        { "name": "created_at", "type": "timestamp", "comment": "下单时间" }
+      ]
+    },
+    {
+      "name": "Customer",
+      "displayName": "客户",
+      "tableReference": { "schema": "dim", "table": "dim_customer" },
+      "comment": "客户维度表",
+      "primaryKey": "id",
+      "columns": [
+        { "name": "id", "type": "varchar", "comment": "客户ID" },
+        { "name": "name", "type": "varchar", "comment": "客户名称" },
+        { "name": "region", "type": "varchar", "comment": "所属大区", "is_categorical": true },
+        { "name": "tier", "type": "varchar", "comment": "客户等级", "is_categorical": true },
+        { "name": "signup_at", "type": "timestamp", "comment": "注册时间" }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "name": "OrderCustomer",
+      "models": ["Order", "Customer"],
+      "joinType": "MANY_TO_ONE",
+      "condition": "Order.customer_id = Customer.id"
+    }
+  ],
+  "metrics": [
+    {
+      "name": "gmv",
+      "displayName": "GMV(成交额)",
+      "baseModel": "Order",
+      "expression": "SUM(amount)",
+      "filter": "status NOT IN ('refunded', 'cancelled')",
+      "description": "已成交订单的总金额,剔除退款与取消",
+      "dimensions": [
+        "created_at__day", "created_at__month", "created_at__quarter", "created_at__year",
+        "product_category", "Customer.region", "Customer.tier"
+      ]
+    },
+    {
+      "name": "gross_amount",
+      "displayName": "总下单金额(未剔除)",
+      "baseModel": "Order",
+      "expression": "SUM(amount)",
+      "description": "所有订单金额,含退款/取消,口径与 gmv 不同",
+      "dimensions": [
+        "created_at__day", "created_at__month", "created_at__quarter", "created_at__year",
+        "product_category", "Customer.region", "Customer.tier"
+      ]
+    },
+    {
+      "name": "order_count",
+      "displayName": "订单数",
+      "baseModel": "Order",
+      "expression": "COUNT(DISTINCT order_id)",
+      "filter": "status NOT IN ('refunded', 'cancelled')",
+      "description": "有效订单数",
+      "dimensions": [
+        "created_at__day", "created_at__month", "created_at__quarter", "created_at__year",
+        "product_category", "Customer.region", "Customer.tier"
+      ]
+    },
+    {
+      "name": "refund_amount",
+      "displayName": "退款金额",
+      "baseModel": "Order",
+      "expression": "SUM(amount)",
+      "filter": "status = 'refunded'",
+      "description": "退款订单总金额",
+      "dimensions": [
+        "created_at__day", "created_at__month", "created_at__quarter", "created_at__year",
+        "product_category", "Customer.region", "Customer.tier"
+      ]
+    },
+    {
+      "name": "aov",
+      "displayName": "客单价",
+      "baseModel": "Order",
+      "expression": "SUM(CASE WHEN status NOT IN ('refunded','cancelled') THEN amount END) / NULLIF(COUNT(DISTINCT CASE WHEN status NOT IN ('refunded','cancelled') THEN order_id END), 0)",
+      "description": "有效成交额 / 有效订单数",
+      "dimensions": [
+        "created_at__month", "created_at__quarter", "created_at__year",
+        "product_category", "Customer.region", "Customer.tier"
+      ]
+    }
+  ]
+}

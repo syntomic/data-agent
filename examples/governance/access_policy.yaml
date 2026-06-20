@@ -1,0 +1,21 @@
+# 权限策略(RBAC/ABAC + 行列级)— README §3.7
+# compile-time 强制:未授权意图直接编译失败,不读数据。
+
+# 行级:analyst 只能看自己所属大区的数据(ABAC,attribute=region)
+# admin / 不在 applies_to_roles 的角色不受限。
+row_rules:
+  - model: Customer
+    predicate: "Customer.region = {region}"
+    attribute: region
+    applies_to_roles: [analyst]
+
+# 列级:客户姓名(PII)仅 admin / dpo 可见
+column_rules:
+  - model: Customer
+    column: name
+    allowed_roles: [admin, dpo]
+
+# 表级:风控明细表(示例)仅 risk 角色可访问
+model_access:
+  Customer: [admin, analyst, dpo, risk]
+  Order: [admin, analyst, risk]
